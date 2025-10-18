@@ -1,0 +1,267 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import { useSidebar } from "@/context/SidebarContext";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { ThemeToggle } from "../../components/theme/ThemeToggle";
+import { BellDotIcon, LogOut, LogOutIcon, Search } from "lucide-react";
+import Input from "../ui/inputField";
+import { Button } from "../ui/button";
+
+const AppHeader: React.FC = () => {
+  const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
+  const [userProfileOpen, setUserProfileOpen] = useState(false);
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  
+  const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
+  const pathname = usePathname();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const getPageTitle = () => {
+    const titles: Record<string, string> = {
+      "/": "Dashboard",
+      "/receptionist": "Receptionist Dashboard",
+      "/housekeeper-dashboard": "Housekeeper Dashboard",
+      "/reservation": "Reservation",
+      "/rooms": "Rooms",
+      "/guest-profile": "Guest Profile",
+      "/calendar": "Calendar",
+      "/billing": "Billing",
+      "/concierge": "Concierge",
+      "/house-keeping": "Housekeeping",
+      "/maintenance": "Maintenance",
+      "/reports": "Reports",
+      "/notifications": "Notifications",
+      "/settings": "Settings",
+      "/profile": "Profile",
+      "/customers": "Customers",
+      "/expenses": "Expenses",
+      "/inventory": "Inventory",
+      "/income": "Income",
+      "/users": "Users",
+      "/user-logs": "User Logs",
+      "/invoice": "Invoice",
+      "/user/[id]": "User Profile",
+    };
+    return titles[pathname] || "Hostel Management";
+  };
+
+  const handleToggle = () => {
+    if (window.innerWidth >= 1024) {
+      toggleSidebar();
+    } else {
+      toggleMobileSidebar();
+    }
+  };
+
+  const toggleApplicationMenu = () => {
+    setApplicationMenuOpen(!isApplicationMenuOpen);
+  };
+
+  const toggleUserProfile = () => {
+    setUserProfileOpen(!userProfileOpen);
+    setNotificationOpen(false);
+  };
+
+  const toggleNotification = () => {
+    setNotificationOpen(!notificationOpen);
+    setUserProfileOpen(false);
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === "k") {
+        event.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  return (
+    <header className="sticky top-0 flex w-full lg:border-b z-50 bg-background">
+      <div className="flex flex-col items-center justify-between grow lg:flex-row lg:px-6">
+        {/* Main Header Content */}
+        <div className="flex items-center justify-between w-full gap-2 px-3 py-3 border-b border-border sm:gap-4 lg:justify-between lg:border-b-0 lg:px-0 lg:py-[0.7rem]">
+          {/* Left Section: Sidebar Toggle, Logo, and Page Title */}
+          <div className="flex items-center gap-4">
+            <button
+              className="items-center justify-center border cursor-pointer rounded-lg z-50 lg:border"
+              onClick={handleToggle}
+              aria-label="Toggle Sidebar"
+            >
+              {isMobileOpen ? (
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    fillRule="evenodd"
+                    clipRule="evenodd"
+                    d="M6.21967 7.28131C5.92678 6.98841 5.92678 6.51354 6.21967 6.22065C6.51256 5.92775 6.98744 5.92775 7.28033 6.22065L11.999 10.9393L16.7176 6.22078C17.0105 5.92789 17.4854 5.92788 17.7782 6.22078C18.0711 6.51367 18.0711 6.98855 17.7782 7.28144L13.0597 12L17.7782 16.7186C18.0711 17.0115 18.0711 17.4863 17.7782 17.7792C17.4854 18.0721 17.0105 18.0721 16.7176 17.7792L11.999 13.0607L7.28033 17.7794C6.98744 18.0722 6.51256 18.0722 6.21967 17.7794C5.92678 17.4865 5.92678 17.0116 6.21967 16.7187L10.9384 12L6.21967 7.28131Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              ) : (
+                <svg
+                  width="16"
+                  height="12"
+                  viewBox="0 0 16 12"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    fillRule="evenodd"
+                    clipRule="evenodd"
+                    d="M0.583252 1C0.583252 0.585788 0.919038 0.25 1.33325 0.25H14.6666C15.0808 0.25 15.4166 0.585786 15.4166 1C15.4166 1.41421 15.0808 1.75 14.6666 1.75L1.33325 1.75C0.919038 1.75 0.583252 1.41422 0.583252 1ZM0.583252 11C0.583252 10.5858 0.919038 10.25 1.33325 10.25L14.6666 10.25C15.0808 10.25 15.4166 10.5858 15.4166 11C15.4166 11.4142 15.0808 11.75 14.6666 11.75L1.33325 11.75C0.919038 11.75 0.583252 11.4142 0.583252 11ZM1.33325 5.25C0.919038 5.25 0.583252 5.58579 0.583252 6C0.583252 6.41421 0.919038 6.75 1.33325 6.75L7.99992 6.75C8.41413 6.75 8.74992 6.41421 8.74992 6C8.74992 5.58579 8.41413 5.25 7.99992 5.25L1.33325 5.25Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              )}
+            </button>
+
+            <Link href="/" className="lg:hidden">
+              <p className="font-semibold">Logo</p>
+            </Link>
+
+            {/* Page Title */}
+            <h1 className="text-lg font-semibold text-primary">
+              {getPageTitle()}
+            </h1>
+          </div>
+
+          {/* Right Section: Desktop Actions */}
+          <div className="flex items-center gap-4">
+            {/* Desktop Actions */}
+            <div className="hidden lg:flex items-center gap-3">
+              {/* Search Bar */}
+              <Input
+                type="text"
+                startIcon={<Search className="w-4 h-4" />}
+                placeholder="Search..."
+                className="max-w-xs"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+
+              {/* Theme Toggle */}
+              <ThemeToggle />
+
+              {/* Notification Icon */}
+              <button
+                onClick={toggleNotification}
+                className="flex items-center justify-center w-10 h-10 rounded-lg cursor-pointer hover:bg-muted transition-colors"
+                aria-label="Notifications"
+              >
+                <BellDotIcon className="w-5 h-5 text-foreground" />
+              </button>
+
+              {/* User Profile */}
+              <button
+                onClick={toggleUserProfile}
+                className="flex items-center justify-center w-10 h-10 rounded-lg cursor-pointer transition-colors"
+                aria-label="User Profile"
+              >
+                <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-semibold">
+                  JD
+                </div>
+              </button>
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button
+              onClick={toggleApplicationMenu}
+              className="flex items-center justify-center w-10 h-10 rounded-lg z-50 cursor-pointer lg:hidden"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  fillRule="evenodd"
+                  clipRule="evenodd"
+                  d="M5.99902 10.4951C6.82745 10.4951 7.49902 11.1667 7.49902 11.9951V12.0051C7.49902 12.8335 6.82745 13.5051 5.99902 13.5051C5.1706 13.5051 4.49902 12.8335 4.49902 12.0051V11.9951C4.49902 11.1667 5.1706 10.4951 5.99902 10.4951ZM17.999 10.4951C18.8275 10.4951 19.499 11.1667 19.499 11.9951V12.0051C19.499 12.8335 18.8275 13.5051 17.999 13.5051C17.1706 13.5051 16.499 12.8335 16.499 12.0051V11.9951C16.499 11.1667 17.1706 10.4951 17.999 10.4951ZM13.499 11.9951C13.499 11.1667 12.8275 10.4951 11.999 10.4951C11.1706 10.4951 10.499 11.1667 10.499 11.9951V12.0051C10.499 12.8335 11.1706 13.5051 11.999 13.5051C12.8275 13.5051 13.499 12.8335 13.499 12.0051V11.9951Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Application Menu */}
+        {isApplicationMenuOpen && (
+          <div className="w-full px-3 py-2 border-t lg:hidden">
+            <p className="text-sm">Application Menu</p>
+            {/* Add menu items here */}
+          </div>
+        )}
+
+        {/* Notification Dropdown */}
+        {notificationOpen && (
+          <div className="absolute top-full right-4 mt-2 w-64 bg-background border border-border rounded-lg shadow-lg z-50">
+            <div className="p-4">
+              <h3 className="text-sm font-semibold mb-2">Notifications</h3>
+              <div className="space-y-2">
+                <div className="p-2 border-b border-border hover:cursor-pointer hover:bg-muted">
+                  <p className="text-sm">New reservation received</p>
+                  <p className="text-xs text-muted-foreground">2 minutes ago</p>
+                </div>
+                <div className="p-2 border-b border-border hover:cursor-pointer hover:bg-muted">
+                  <p className="text-sm">Room 101 cleaned</p>
+                  <p className="text-xs text-muted-foreground">10 minutes ago</p>
+                </div>
+                <div className="p-2 hover:cursor-pointer hover:bg-muted">
+                  <p className="text-sm">Maintenance request for Room 205</p>
+                  <p className="text-xs text-muted-foreground">1 hour ago</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* User Profile Dropdown */}
+        {userProfileOpen && (
+          <div className="absolute top-full right-4 mt-2 w-48 bg-background border border-border rounded-lg shadow-lg z-50">
+            <div className="p-4">
+              <div className="flex items-center space-x-3 mb-4">
+                <div className="w-10 h-10 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-sm font-semibold">
+                  JD
+                </div>
+                <div>
+                  <p className="text-sm font-semibold">John Doe</p>
+                  <p className="text-xs text-muted-foreground">Manager</p>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <button className="w-full text-left p-2 hover:bg-muted rounded text-sm transition-colors">
+                  <Link href="/profile">Profile</Link>
+                </button>
+                <button className="w-full text-left p-2 hover:bg-muted rounded text-sm transition-colors">
+                  Account Settings
+                </button>
+                <Button startIcon={<LogOutIcon className="w-4 h-4" />} variant="tonal" color={'error'} className="w-full mt-4">
+                  <Link href="/login">Logout</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+};
+
+export default AppHeader;
